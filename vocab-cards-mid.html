@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중등 국어 필수 어휘 카드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#222; --line:#2f7d6b; --muted:#666; --ok:#2e8b57; --mid:#e08a00; --no:#d64545; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Gowun Dodum","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; color:var(--ink); background:#fff; }
+  .screen { max-width:560px; margin:0 auto; padding:16px; }
+  .screen h1 { font-family:"Gowun Batang","Noto Serif KR",serif; font-size:22px; margin:4px 0 2px; color:var(--line); }
+  .goal { font-size:13px; color:var(--muted); margin:0 0 12px; line-height:1.5; }
+  .bar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .bar button { border:1.5px solid var(--line); background:#fff; color:var(--line); border-radius:8px; padding:7px 11px; font-size:14px; cursor:pointer; }
+  .bar button.on { background:var(--line); color:#fff; }
+  .card { position:relative; min-height:230px; border:2px solid var(--line); border-radius:14px; padding:22px 20px; display:flex; flex-direction:column; justify-content:center; cursor:pointer; user-select:none; }
+  .card .tag { position:absolute; top:10px; left:14px; font-size:12px; color:var(--line); font-weight:700; }
+  .card .num { position:absolute; top:10px; right:14px; font-size:12px; color:var(--muted); }
+  .card .txt { text-align:center; }
+  .card.back { border-style:dashed; }
+  .card.back .txt { text-align:left; }
+  .w { font-family:"Gowun Batang","Noto Serif KR","Nanum Myeongjo",serif; font-size:36px; font-weight:700; line-height:1.3; }
+  .sub { font-size:15px; color:var(--muted); margin-top:6px; }
+  .lb { font-size:12px; font-weight:700; color:var(--line); margin-top:10px; }
+  .lb:first-child { margin-top:0; }
+  .mn { font-size:17px; line-height:1.55; }
+  .ex { font-size:16px; line-height:1.55; color:#333; }
+  .hint { text-align:center; font-size:12px; color:var(--muted); margin:8px 0; }
+  .nav { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+  .nav button { border:1.5px solid var(--ink); background:#fff; border-radius:8px; padding:9px 18px; font-size:15px; cursor:pointer; }
+  .marks { display:flex; gap:8px; justify-content:center; margin-top:10px; }
+  .marks button { border:1.5px solid; background:#fff; border-radius:8px; padding:9px 14px; font-size:15px; cursor:pointer; }
+  .marks .k { color:var(--ok); border-color:var(--ok); } .marks .m { color:var(--mid); border-color:var(--mid); } .marks .d { color:var(--no); border-color:var(--no); }
+  .st { font-weight:700; } .st.k { color:var(--ok); } .st.m { color:var(--mid); } .st.d { color:var(--no); }
+  .print { display:none; }
+  @page { size:A4; margin:10mm; }
+  @media print { .screen { display:none; } .print { display:block; } }
+  .sheet { width:190mm; height:277mm; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(5,1fr); page-break-after:always; break-after:page; }
+  .sheet:last-child { page-break-after:auto; }
+  .pc { border:0.6px dashed #999; position:relative; padding:8mm 7mm 6mm; display:flex; flex-direction:column; justify-content:center; }
+  .pc .tag { position:absolute; top:3mm; left:4mm; font-size:8pt; color:var(--line); font-weight:700; }
+  .pc .num { position:absolute; top:3mm; right:4mm; font-size:8pt; color:#888; }
+  .pc.q .txt { text-align:center; }
+  .pc.q .w { font-size:22pt; } .pc.q .sub { font-size:10.5pt; }
+  .pc.a .mn { font-size:10.5pt; } .pc.a .ex { font-size:10pt; } .pc.a .lb { font-size:8pt; margin-top:2.5mm; }
+  .cover { width:190mm; height:277mm; page-break-after:always; break-after:page; padding:10mm 6mm; }
+  .cover h1 { font-family:"Gowun Batang","Noto Serif KR",serif; font-size:20pt; border-bottom:2px solid var(--line); padding-bottom:4mm; color:var(--line); }
+  .cover h2 { font-size:12pt; margin:8mm 0 2mm; }
+  .cover p, .cover li { font-size:11pt; line-height:1.7; }
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <h1>중등 국어 필수 어휘 카드</h1>
+  <p class="goal">중등 · 교과서 필수 어휘<br>학습 목표: ① 교과서에 자주 나오는 핵심 어휘의 뜻을 정확히 안다. ② 어휘를 문장 속에서 알맞게 활용한다.</p>
+  <div class="bar" id="filters"></div>
+  <div class="bar">
+    <button id="shuffle">섞기</button>
+    <button id="reverse">뜻→어휘</button>
+    <button id="reset">기록 지우기</button>
+  </div>
+  <div class="card" id="card"><span class="tag" id="tag"></span><span class="num" id="num"></span><div class="txt" id="txt"></div></div>
+  <div class="hint">카드를 누르면 뒤집혀요</div>
+  <div class="marks"><button class="k" id="bK">알아요</button><button class="m" id="bM">헷갈려요</button><button class="d" id="bD">몰라요</button></div>
+  <div class="nav"><button id="prev">◀ 이전</button><span id="pos"></span><button id="next">다음 ▶</button></div>
+</div>
+
+<div class="print" id="print"></div>
+
+<script>
+const CARDS = [
+[
+"읽기",
+"<div class=\"w\">간과</div><div class=\"sub\">看過 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">큰 관심 없이 대충 보아 넘김.</div><div class=\"lb\">예문</div><div class=\"ex\">작은 실수라도 간과하면 큰 문제로 이어질 수 있다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">고찰</div><div class=\"sub\">考察 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">어떤 것을 깊이 생각하고 연구함.</div><div class=\"lb\">예문</div><div class=\"ex\">이 글은 우리말이 변해 온 과정을 고찰한 것이다.</div>"
+],
+[
+"쓰기",
+"<div class=\"w\">구상</div><div class=\"sub\">構想 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">글이나 계획의 내용과 짜임을 미리 생각하여 정함.</div><div class=\"lb\">예문</div><div class=\"ex\">글을 쓰기 전에 전체 내용을 먼저 구상했다.</div>"
+],
+[
+"표현",
+"<div class=\"w\">묘사</div><div class=\"sub\">描寫 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">대상을 그림을 그리듯 말이나 글로 생생하게 나타냄.</div><div class=\"lb\">예문</div><div class=\"ex\">작가는 시골 풍경을 눈앞에 보이듯 묘사하였다.</div>"
+],
+[
+"표현",
+"<div class=\"w\">서술</div><div class=\"sub\">敍述 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">사건이나 생각을 차례대로 말하거나 적음.</div><div class=\"lb\">예문</div><div class=\"ex\">이 소설은 주인공의 시선에서 사건을 서술한다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">함축</div><div class=\"sub\">含蓄 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">말이나 글이 어떤 뜻을 속에 담고 있음.</div><div class=\"lb\">예문</div><div class=\"ex\">이 시에서 '봄'은 희망을 함축하고 있다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">은유</div><div class=\"sub\">隱喩 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">'A는 B이다'의 형식으로 대상을 직접 빗대어 나타내는 표현.</div><div class=\"lb\">예문</div><div class=\"ex\">'내 마음은 호수요.'는 은유를 사용한 표현이다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">상징</div><div class=\"sub\">象徵 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">추상적인 생각이나 느낌을 구체적인 사물로 나타내는 것.</div><div class=\"lb\">예문</div><div class=\"ex\">비둘기는 평화를 상징하는 새이다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">갈등</div><div class=\"sub\">葛藤 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">서로 생각이나 처지가 달라 부딪치는 일.</div><div class=\"lb\">예문</div><div class=\"ex\">두 인물 사이의 갈등이 점점 깊어졌다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">복선</div><div class=\"sub\">伏線 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">뒤에 일어날 일을 미리 넌지시 알려 주는 장치.</div><div class=\"lb\">예문</div><div class=\"ex\">첫 장면의 먹구름은 사건을 암시하는 복선이었다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">통념</div><div class=\"sub\">通念 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">사회에서 일반적으로 널리 통하는 생각.</div><div class=\"lb\">예문</div><div class=\"ex\">이 글은 '어른은 항상 옳다'는 통념에 의문을 던진다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">편견</div><div class=\"sub\">偏見 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">한쪽으로 치우친 생각.</div><div class=\"lb\">예문</div><div class=\"ex\">겉모습만 보고 사람을 판단하는 것은 편견이다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">객관적</div><div class=\"sub\">客觀的 · 명사·관형사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">자신의 생각을 떼어 놓고 대상을 있는 그대로 보는 것.</div><div class=\"lb\">예문</div><div class=\"ex\">기사는 사실을 객관적으로 전달해야 한다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">타당하다</div><div class=\"sub\">妥當– · 형용사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">이치에 맞아 옳다.</div><div class=\"lb\">예문</div><div class=\"ex\">주장의 근거가 타당한지 살펴보며 글을 읽자.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">적절하다</div><div class=\"sub\">適切– · 형용사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">꼭 알맞다.</div><div class=\"lb\">예문</div><div class=\"ex\">발표 상황에 적절한 표현을 골라 말해 보자.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">추론</div><div class=\"sub\">推論 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">이미 알고 있는 것을 바탕으로 미루어 생각함.</div><div class=\"lb\">예문</div><div class=\"ex\">문맥을 통해 모르는 낱말의 뜻을 추론했다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">요약</div><div class=\"sub\">要約 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">글의 요점만 간추림.</div><div class=\"lb\">예문</div><div class=\"ex\">글의 중심 내용을 세 문장으로 요약했다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">유추</div><div class=\"sub\">類推 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">비슷한 점을 바탕으로 다른 것을 미루어 짐작함.</div><div class=\"lb\">예문</div><div class=\"ex\">비슷한 사례를 통해 앞으로의 결과를 유추할 수 있다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">근거</div><div class=\"sub\">根據 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">어떤 주장이나 생각이 성립하는 까닭.</div><div class=\"lb\">예문</div><div class=\"ex\">주장에는 믿을 만한 근거가 뒷받침되어야 한다.</div>"
+],
+[
+"쓰기",
+"<div class=\"w\">설득</div><div class=\"sub\">說得 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">상대가 내 말을 따르도록 이치를 들어 깨우침.</div><div class=\"lb\">예문</div><div class=\"ex\">친구를 설득하여 봉사 활동에 함께 참여했다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">공감</div><div class=\"sub\">共感 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">남의 의견이나 감정에 대하여 자기도 그렇다고 느낌.</div><div class=\"lb\">예문</div><div class=\"ex\">독자는 주인공의 슬픔에 깊이 공감하였다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">성찰</div><div class=\"sub\">省察 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">자신의 마음과 행동을 되돌아보며 살핌.</div><div class=\"lb\">예문</div><div class=\"ex\">이 수필에는 지난 삶에 대한 성찰이 담겨 있다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">회상</div><div class=\"sub\">回想 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">지난 일을 다시 떠올려 생각함.</div><div class=\"lb\">예문</div><div class=\"ex\">화자는 어린 시절을 회상하며 고향을 그리워한다.</div>"
+],
+[
+"표현",
+"<div class=\"w\">역설</div><div class=\"sub\">逆說 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">겉으로는 모순처럼 보이나 그 속에 진실이 담긴 표현.</div><div class=\"lb\">예문</div><div class=\"ex\">'소리 없는 아우성'은 역설을 사용한 표현이다.</div>"
+],
+[
+"표현",
+"<div class=\"w\">반어</div><div class=\"sub\">反語 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">나타내려는 뜻과 반대되는 말로 표현하는 방법.</div><div class=\"lb\">예문</div><div class=\"ex\">지각한 친구에게 '일찍 왔네.'라고 말한 것은 반어이다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">운율</div><div class=\"sub\">韻律 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">시에서 소리의 반복으로 생기는 규칙적인 느낌.</div><div class=\"lb\">예문</div><div class=\"ex\">같은 말이 반복되어 시에 운율이 느껴진다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">어조</div><div class=\"sub\">語調 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">말하는 투나 분위기.</div><div class=\"lb\">예문</div><div class=\"ex\">이 시는 담담한 어조로 이별의 슬픔을 노래한다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">정서</div><div class=\"sub\">情緖 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">사람의 마음에 일어나는 여러 가지 감정.</div><div class=\"lb\">예문</div><div class=\"ex\">시에는 화자의 정서가 잘 드러나 있다.</div>"
+],
+[
+"문학",
+"<div class=\"w\">화자</div><div class=\"sub\">話者 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">시에서 말하는 사람.</div><div class=\"lb\">예문</div><div class=\"ex\">이 시의 화자는 고향을 그리워하고 있다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">인과</div><div class=\"sub\">因果 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">원인과 결과.</div><div class=\"lb\">예문</div><div class=\"ex\">사건의 인과 관계를 파악하며 글을 읽었다.</div>"
+],
+[
+"표현",
+"<div class=\"w\">대조</div><div class=\"sub\">對照 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">서로 다른 점이 드러나도록 맞대어 비교함.</div><div class=\"lb\">예문</div><div class=\"ex\">두 인물의 성격이 뚜렷하게 대조된다.</div>"
+],
+[
+"표현",
+"<div class=\"w\">비유</div><div class=\"sub\">比喩 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">어떤 대상을 다른 대상에 빗대어 표현함.</div><div class=\"lb\">예문</div><div class=\"ex\">비유를 사용하면 표현이 더 생생해진다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">모순</div><div class=\"sub\">矛盾 · 명사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">앞뒤가 서로 맞지 않음.</div><div class=\"lb\">예문</div><div class=\"ex\">말과 행동이 모순되면 신뢰를 잃게 된다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">고유하다</div><div class=\"sub\">固有– · 형용사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">본래부터 지니고 있다.</div><div class=\"lb\">예문</div><div class=\"ex\">한복은 우리 민족 고유의 옷이다.</div>"
+],
+[
+"읽기",
+"<div class=\"w\">보편적</div><div class=\"sub\">普遍的 · 명사·관형사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">모든 것에 두루 미치거나 통하는 것.</div><div class=\"lb\">예문</div><div class=\"ex\">사랑은 인류가 함께 느끼는 보편적 감정이다.</div>"
+],
+[
+"일반",
+"<div class=\"w\">아우르다</div><div class=\"sub\">동사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">여럿을 모아 하나로 합치다.</div><div class=\"lb\">예문</div><div class=\"ex\">글쓴이는 여러 의견을 아우르는 결론을 제시했다.</div>"
+],
+[
+"일반",
+"<div class=\"w\">어렴풋하다</div><div class=\"sub\">형용사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">기억이나 모습이 뚜렷하지 않고 흐릿하다.</div><div class=\"lb\">예문</div><div class=\"ex\">어릴 적 기억이 어렴풋이 떠올랐다.</div>"
+],
+[
+"일반",
+"<div class=\"w\">절실하다</div><div class=\"sub\">切實– · 형용사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">매우 간절하고 긴요하다.</div><div class=\"lb\">예문</div><div class=\"ex\">환경 보호의 필요성이 절실하다.</div>"
+],
+[
+"일반",
+"<div class=\"w\">헤아리다</div><div class=\"sub\">동사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">짐작하여 미루어 알다.</div><div class=\"lb\">예문</div><div class=\"ex\">친구의 속상한 마음을 헤아려 위로했다.</div>"
+],
+[
+"일반",
+"<div class=\"w\">가늠하다</div><div class=\"sub\">동사</div>",
+"<div class=\"lb\">뜻</div><div class=\"mn\">사물의 상태나 정도를 어림잡아 헤아리다.</div><div class=\"lb\">예문</div><div class=\"ex\">구름의 모양을 보고 날씨가 어떨지 가늠해 보았다.</div>"
+]
+];
+const KEY = "vocab-cards-mid-status";
+const LABEL = {k:"알아요", m:"헷갈려요", d:"몰라요"};
+let status = {};
+try { status = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { status = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(status)); } catch(e) {} }
+
+/* ---------- 인쇄 레이아웃 ---------- */
+(function buildPrint(){
+  const root = document.getElementById('print');
+  let html = `<div class="cover"><h1>중등 국어 필수 어휘 카드</h1>
+    <p>중등 · 교과서 필수 어휘</p>
+    <h2>학습 목표</h2><p>① 교과서에 자주 나오는 핵심 어휘의 뜻을 정확히 안다. ② 어휘를 문장 속에서 알맞게 활용한다.</p>
+    <h2>사용 방법</h2><p>· 총 ${CARDS.length}장. 앞면은 어휘·품사·한자, 뒷면은 뜻과 예문입니다.<br>· 인쇄 설정: <b>양면 인쇄 – 긴 쪽 넘기기</b> → 점선을 따라 자르면 앞면 어휘, 뒷면 뜻·예문 카드가 됩니다.<br>· 이 표지는 단면으로 따로 인쇄하거나 빼고 인쇄하세요(2쪽부터).</p></div>`;
+  html += `<div class="cover" style="height:277mm"></div>`;
+  for (let p=0; p<CARDS.length; p+=10){
+    const chunk = CARDS.slice(p,p+10);
+    let front='', back='';
+    for (let r=0;r<5;r++){
+      for (let c=0;c<2;c++){
+        const i=r*2+c, card=chunk[i], n=p+i+1;
+        front += card ? `<div class="pc q"><span class="tag">${card[0]}</span><span class="num">${n}</span><div class="txt">${card[1]}</div></div>` : `<div class="pc"></div>`;
+      }
+      for (let c=1;c>=0;c--){
+        const i=r*2+c, card=chunk[i], n=p+i+1;
+        back += card ? `<div class="pc a"><span class="tag">뜻·예문</span><span class="num">${n}</span><div class="txt">${card[2]}</div></div>` : `<div class="pc"></div>`;
+      }
+    }
+    html += `<div class="sheet">${front}</div><div class="sheet">${back}</div>`;
+  }
+  root.innerHTML = html;
+})();
+
+/* ---------- 화면 카드 ---------- */
+let filt="all", order=[], idx=0, flipped=false, rev=false;
+const FILTERS = [["all","전체"],["u","미분류"],["k","알아요"],["m","헷갈려요"],["d","몰라요"]];
+const f = document.getElementById('filters');
+function matches(i){ const s=status[i]; return filt==="all" || (filt==="u" ? !s : s===filt); }
+function counts(){
+  const c = {all:CARDS.length,u:0,k:0,m:0,d:0};
+  CARDS.forEach((_,i)=>{ const s=status[i]; if(s) c[s]++; else c.u++; });
+  return c;
+}
+function drawFilters(){
+  const c = counts(); f.innerHTML='';
+  FILTERS.forEach(([k,l])=>{ const b=document.createElement('button'); b.textContent=`${l} ${c[k]}`; if(k===filt) b.classList.add('on'); b.onclick=()=>{filt=k; rebuild(false);}; f.appendChild(b); });
+}
+function rebuild(shuffle){
+  order = CARDS.map((c,i)=>i).filter(matches);
+  if (shuffle) for (let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  idx=0; flipped=false; drawFilters(); render();
+}
+function render(){
+  const el=document.getElementById('card'), t=document.getElementById('txt');
+  if(!order.length){ t.innerHTML="이 분류에 해당하는 카드가 없어요."; el.classList.remove('back'); ['tag','num'].forEach(x=>document.getElementById(x).textContent=''); document.getElementById('pos').textContent='0 / 0'; return; }
+  const i=order[idx], c=CARDS[i], showBack = flipped!==rev, s=status[i];
+  el.classList.toggle('back', showBack);
+  document.getElementById('tag').textContent = showBack ? '뜻·예문' : c[0];
+  document.getElementById('num').innerHTML = (i+1) + (s ? ` <span class="st ${s}">${LABEL[s]}</span>` : '');
+  t.innerHTML = showBack ? c[2] : c[1];
+  document.getElementById('pos').textContent = (idx+1)+' / '+order.length;
+}
+function mark(s){
+  if(!order.length) return;
+  status[order[idx]] = s; save();
+  const cur = order[idx]; drawFilters();
+  if (!matches(cur)) { order.splice(idx,1); if (idx>=order.length) idx=0; flipped=false; render(); }
+  else { idx=(idx+1)%order.length; flipped=false; render(); }
+}
+document.getElementById('card').onclick=()=>{flipped=!flipped;render();};
+document.getElementById('next').onclick=()=>{if(order.length){idx=(idx+1)%order.length;flipped=false;render();}};
+document.getElementById('prev').onclick=()=>{if(order.length){idx=(idx-1+order.length)%order.length;flipped=false;render();}};
+document.getElementById('shuffle').onclick=()=>rebuild(true);
+document.getElementById('reverse').onclick=e=>{rev=!rev;e.target.classList.toggle('on',rev);flipped=false;render();};
+document.getElementById('reset').onclick=()=>{ if(confirm('알아요·헷갈려요·몰라요 기록을 모두 지울까요?')){ status={}; save(); filt="all"; rebuild(false);} };
+document.getElementById('bK').onclick=()=>mark('k');
+document.getElementById('bM').onclick=()=>mark('m');
+document.getElementById('bD').onclick=()=>mark('d');
+rebuild(false);
+</script>
+</body>
+</html>
